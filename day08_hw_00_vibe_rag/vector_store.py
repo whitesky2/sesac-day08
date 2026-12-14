@@ -67,6 +67,10 @@ def ingest_chunks() -> tuple[int, int, int]:
     ids = create_chunk_ids(chunks)
 
     vector_store = create_vector_store()
+    existing_ids = set(vector_store.get(include=[])["ids"])
+    stale_ids = existing_ids - set(ids)
+    if stale_ids:
+        vector_store.delete(ids=sorted(stale_ids))
     vector_store.add_documents(documents=documents, ids=ids)
     stored_count = len(vector_store.get(include=[])["ids"])
 

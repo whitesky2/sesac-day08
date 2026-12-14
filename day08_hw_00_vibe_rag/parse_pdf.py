@@ -130,13 +130,88 @@ def _is_table_text(text: str) -> bool:
     return any(marker in text for marker in TABLE_MARKERS)
 
 
+def _layout_cells(line: str) -> list[tuple[int, str]]:
+    """Return cell start positions and text from a layout-aligned table row."""
+    return [
+        (match.start(), match.group().strip())
+        for match in re.finditer(r"\S.*?(?= {4,}|$)", line)
+    ]
+
+
+def _structure_country_grants(content: str) -> str:
+    """Keep the country-to-amount columns together in the WELL grant table."""
+    lines = content.splitlines()
+    heading_index = next(
+        (
+            i
+            for i, line in enumerate(lines)
+            if re.fullmatch(r"※\s*국가별\s*지원금", _normalize_line(line))
+        ),
+        None,
+    )
+    if heading_index is None:
+        return content
+
+    country_row_index = next(
+        (
+            i
+            for i in range(heading_index + 1, len(lines))
+            if lines[i].strip()
+        ),
+        None,
+    )
+    if country_row_index is None or len(_layout_cells(lines[country_row_index])) != 5:
+        return content
+
+    amount_row_index = next(
+        (
+            i
+            for i in range(country_row_index + 1, len(lines))
+            if len(_layout_cells(lines[i])) == 5
+            and all(
+                re.fullmatch(r"\d+만\s*원", cell)
+                for _, cell in _layout_cells(lines[i])
+            )
+        ),
+        None,
+    )
+    if amount_row_index is None:
+        return content
+
+    first_country_cells = _layout_cells(lines[country_row_index])
+    column_starts = [position for position, _ in first_country_cells]
+    boundaries = [
+        (left + right) / 2
+        for left, right in zip(column_starts, column_starts[1:])
+    ]
+    countries = [cell.replace(",  ", ", ").rstrip(",") for _, cell in first_country_cells]
+
+    for line in lines[country_row_index + 1 : amount_row_index]:
+        for position, cell in _layout_cells(line):
+            column = sum(position >= boundary for boundary in boundaries)
+            countries[column] = f"{countries[column]}, {cell.rstrip(',')}"
+
+    amounts = [
+        re.sub(r"\s+", " ", cell).strip()
+        for _, cell in _layout_cells(lines[amount_row_index])
+    ]
+    structured_rows = [
+        f"국가: {country} | 국가별 지원금: {amount}"
+        for country, amount in zip(countries, amounts)
+    ]
+    lines[heading_index] = "※ 국가별 지원금"
+    lines[country_row_index : amount_row_index + 1] = structured_rows
+    return "\n".join(lines)
+
+
 def _make_element(
     content: str,
     *,
     element_type: str,
     subsection: str | None = None,
 ) -> dict[str, str]:
-    result = {"element_type": element_type, "content": content.strip()}
+    content = _structure_country_grants(content).strip()
+    result = {"element_type": element_type, "content": content}
     if subsection:
         result["subsection"] = subsection
     return result

@@ -40,17 +40,28 @@ EVALUATION_QUESTIONS = [
 def search_chunks(
     question: str,
     section: str | None = None,
+    title: str | None = None,
     k: int = TOP_K,
     vector_store: Chroma | None = None,
 ) -> list[tuple[Document, float]]:
-    """Return the k closest chunks, optionally restricted to one section."""
+    """Return the k closest chunks, optionally restricted by metadata."""
     store = vector_store or create_vector_store()
-    if section is None:
+    filters = {
+        key: value
+        for key, value in (("section", section), ("title", title))
+        if value is not None
+    }
+    if not filters:
         return store.similarity_search_with_score(question, k=k)
+    metadata_filter: dict[str, Any]
+    if len(filters) == 1:
+        metadata_filter = filters
+    else:
+        metadata_filter = {"$and": [{key: value} for key, value in filters.items()]}
     return store.similarity_search_with_score(
         question,
         k=k,
-        filter={"section": section},
+        filter=metadata_filter,
     )
 
 
