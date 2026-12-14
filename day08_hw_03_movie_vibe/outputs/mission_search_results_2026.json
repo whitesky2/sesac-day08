@@ -1,0 +1,171 @@
+{
+  "collection": "movies_2026",
+  "embedding_model": "hotchpotch/bekko-embedding-v1-a25m",
+  "distance_metric": "cosine",
+  "distance_note": "cosine_distance가 작을수록 질문과 더 가깝습니다.",
+  "missions": [
+    {
+      "mission": "A",
+      "name": "의미 검색",
+      "question": "우주를 배경으로 인류가 생존을 위해 도전하는 이야기",
+      "where": null,
+      "k": 3,
+      "results": [
+        {
+          "tmdb_id": 687163,
+          "title": "프로젝트 헤일메리",
+          "release_date": "2026-03-15",
+          "genres": [
+            "SF",
+            "모험",
+            "코미디"
+          ],
+          "vote_average": 8.602,
+          "cosine_distance": 0.5687801241874695
+        },
+        {
+          "tmdb_id": 1170608,
+          "title": "듄: 파트 3",
+          "release_date": "2026-12-15",
+          "genres": [
+            "SF",
+            "모험"
+          ],
+          "vote_average": 5.6,
+          "cosine_distance": 0.6159677505493164
+        },
+        {
+          "tmdb_id": 1003596,
+          "title": "어벤져스: 둠스데이",
+          "release_date": "2026-12-15",
+          "genres": [
+            "SF",
+            "액션",
+            "모험"
+          ],
+          "vote_average": 8.0,
+          "cosine_distance": 0.6352835893630981
+        }
+      ]
+    },
+    {
+      "mission": "B",
+      "name": "조건 하나 필터링",
+      "question": "우주를 배경으로 인류가 생존을 위해 도전하는 이야기",
+      "where": {
+        "genres": {
+          "$contains": "SF"
+        }
+      },
+      "k": 3,
+      "results": [
+        {
+          "tmdb_id": 687163,
+          "title": "프로젝트 헤일메리",
+          "release_date": "2026-03-15",
+          "genres": [
+            "SF",
+            "모험",
+            "코미디"
+          ],
+          "vote_average": 8.602,
+          "cosine_distance": 0.5687801241874695
+        },
+        {
+          "tmdb_id": 1170608,
+          "title": "듄: 파트 3",
+          "release_date": "2026-12-15",
+          "genres": [
+            "SF",
+            "모험"
+          ],
+          "vote_average": 5.6,
+          "cosine_distance": 0.6159677505493164
+        },
+        {
+          "tmdb_id": 1003596,
+          "title": "어벤져스: 둠스데이",
+          "release_date": "2026-12-15",
+          "genres": [
+            "SF",
+            "액션",
+            "모험"
+          ],
+          "vote_average": 8.0,
+          "cosine_distance": 0.6352835893630981
+        }
+      ]
+    },
+    {
+      "mission": "C",
+      "name": "여러 조건 조합",
+      "question": "어두운 분위기의 판타지 또는 SF 영화",
+      "where": {
+        "$and": [
+          {
+            "release_month": {
+              "$gte": 10
+            }
+          },
+          {
+            "vote_average": {
+              "$gte": 7.0
+            }
+          },
+          {
+            "$or": [
+              {
+                "genres": {
+                  "$contains": "SF"
+                }
+              },
+              {
+                "genres": {
+                  "$contains": "판타지"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "k": 3,
+      "results": [
+        {
+          "tmdb_id": 1003596,
+          "title": "어벤져스: 둠스데이",
+          "release_date": "2026-12-15",
+          "genres": [
+            "SF",
+            "액션",
+            "모험"
+          ],
+          "vote_average": 8.0,
+          "cosine_distance": 0.5733256340026855
+        },
+        {
+          "tmdb_id": 1567605,
+          "title": "스크루지: 크리스마스 캐럴",
+          "release_date": "2026-11-11",
+          "genres": [
+            "판타지",
+            "코미디"
+          ],
+          "vote_average": 7.5,
+          "cosine_distance": 0.6633166670799255
+        },
+        {
+          "tmdb_id": 1400940,
+          "title": "클레이페이스",
+          "release_date": "2026-10-19",
+          "genres": [
+            "공포",
+            "스릴러",
+            "SF"
+          ],
+          "vote_average": 7.707,
+          "cosine_distance": 0.6698966026306152
+        }
+      ]
+    }
+  ]
+}
