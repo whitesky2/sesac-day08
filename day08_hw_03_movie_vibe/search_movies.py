@@ -75,6 +75,7 @@ def search_movies(vector_store, question, where=None, k=RESULT_LIMIT):
             "release_date": document.metadata["release_date"],
             "genres": document.metadata["genres"],
             "vote_average": document.metadata["vote_average"],
+            "page_content": document.page_content,
             "cosine_distance": float(distance),
         }
         for document, distance in matches
