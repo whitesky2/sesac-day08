@@ -171,9 +171,10 @@ def write_answer(question, conditions, movies, chat_model):
     )
 
 
-def recommend_movie(question):
+def recommend_movie(question, chat_model=None, vector_store=None):
     """Extract, search, and return a grounded movie recommendation."""
-    chat_model = make_chat_model()
+    if chat_model is None:
+        chat_model = make_chat_model()
     conditions = extract_conditions(
         question,
         chat_model,
@@ -184,7 +185,8 @@ def recommend_movie(question):
     normalize_months_from_question(question, conditions)
 
     where = build_where(conditions)
-    vector_store = make_vector_store()
+    if vector_store is None:
+        vector_store = make_vector_store()
     movies = search_movies(
         vector_store,
         conditions.search_query,
