@@ -190,6 +190,22 @@ def extract_elements(page_text: str) -> list[dict[str, str]]:
         return [_make_element(content, element_type=kind)]
 
     elements: list[dict[str, str]] = []
+    preamble = "\n".join(line for line in lines[: markers[0][0]] if line.strip()).strip()
+    if preamble:
+        subsection = (
+            "support"
+            if "지원내용" in preamble or "지원 금액" in preamble
+            else None
+        )
+        element_type = "table_text" if _is_table_text(preamble) else "continuation_text"
+        elements.append(
+            _make_element(
+                preamble,
+                element_type=element_type,
+                subsection=subsection,
+            )
+        )
+
     for marker_index, (start, marker_type, subsection, rest) in enumerate(markers):
         end = markers[marker_index + 1][0] if marker_index + 1 < len(markers) else len(lines)
         body_lines = [rest] if rest.strip() else []
